@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171c20">
+<title>The Tiger in the Rain · 그림으로 읽는 이야기</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="brand" href="#">TIGER <span>IN THE RAIN</span></a><button id="fullscreen" type="button">전체화면</button></header>
+<main>
+<section class="intro"><p class="eyebrow">A GRAPHIC NOVEL ADAPTATION</p><h1>The Tiger<br>in the Rain<span>.</span></h1><p class="description">빗속에서 시작되는 이야기.<br>한 장씩, 그림으로 만나보세요.</p><div class="summary"><span id="total">10개 구간 · 139페이지</span><button id="resume" hidden>이어서 읽기</button></div></section>
+<section class="reader" aria-label="이미지 리더">
+<div class="toolbar"><label for="chapter">읽을 구간</label><select id="chapter" aria-label="읽을 구간 선택"></select><span id="count" aria-live="polite"></span><button id="zoom" aria-pressed="false">확대</button></div>
+<nav id="chapters" aria-label="전체 구간"></nav>
+<div id="pages"></div>
+<div class="end"><p>이 구간을 모두 읽었어요.</p><button id="next">다음 구간</button></div>
+</section>
+</main>
+<footer>THE TIGER IN THE RAIN <span>그림으로 읽는 이야기</span></footer>
+<button id="top" aria-label="맨 위로">맨 위로</button>
+<script src="app.js"></script>
+</body></html>
