@@ -75,7 +75,7 @@ def copy_patch(image, index):
         # Keep the exterior corner as paper and join the two existing strokes.
         result[hy0:hy1,vx1:]=np.median(image[1092:1100,vx1:],axis=0).astype(np.uint8)[None,:,:]
     if index == 134:
-        result[y:,x:]=np.median(image[y:,1830:1840],axis=1).astype(np.uint8)[:,None,:]
+        result[y:,x:]=np.median(image[y:,1745:1755],axis=1).astype(np.uint8)[:,None,:]
     return result, {'kind':'local interpolation with border guides','region':[x,y,2064-x,1152-y]}
 
 def main():
