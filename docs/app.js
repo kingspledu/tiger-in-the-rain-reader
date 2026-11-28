@@ -11,7 +11,7 @@ function openBook(index, page = 1, scroll = true) {
   document.querySelectorAll('#chapters button').forEach((b, i) => b.setAttribute('aria-current', i === index));
   $('#pages').replaceChildren(...book.pages.map((src, i) => {
     const figure = document.createElement('figure'); figure.id = `page-${i+1}`; figure.dataset.page = i+1;
-    const img = document.createElement('img'); img.src = src; img.alt = `${book.title} 구간, ${i+1}페이지`; img.width = 2064; img.height = 1152; img.loading = i === page-1 ? 'eager' : 'lazy'; img.decoding = 'async';
+    const img = document.createElement('img'); img.src = `${src}?v=20261128`; img.alt = `${book.title} 구간, ${i+1}페이지`; img.width = 2064; img.height = 1152; img.loading = i === page-1 ? 'eager' : 'lazy'; img.decoding = 'async';
     const caption = document.createElement('figcaption'); caption.textContent = `${book.title} · ${i+1} / ${book.pages.length}`;
     figure.append(img, caption); return figure;
   }));
@@ -29,8 +29,42 @@ $('#chapter').onchange = e => openBook(Number(e.target.value));
 $('#next').onclick = () => openBook(current+1);
 $('#top').onclick = () => window.scrollTo({top:0,behavior:'smooth'});
 $('#zoom').onclick = () => { const on = document.body.classList.toggle('zoomed'); $('#zoom').setAttribute('aria-pressed', on); $('#zoom').textContent = on ? '기본 크기' : '확대'; };
-$('#fullscreen').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch { $('#fullscreen').textContent = '전체화면 미지원'; } };
-document.addEventListener('fullscreenchange', () => $('#fullscreen').textContent = document.fullscreenElement ? '전체화면 종료' : '전체화면');
+let readingMode = false;
+function syncFullscreen() {
+  const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement || readingMode);
+  document.body.classList.toggle('reading-mode', active);
+  document.querySelectorAll('.fullscreen-toggle').forEach(button => {
+    button.textContent = active ? '전체화면 종료' : '전체화면 모드';
+    button.setAttribute('aria-pressed', String(active));
+  });
+}
+async function toggleFullscreen() {
+  const root = document.documentElement;
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  const enter = root.requestFullscreen || root.webkitRequestFullscreen;
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+    try { await exit.call(document); } catch { /* Keep current native state. */ }
+  } else if (readingMode) {
+    readingMode = false;
+  } else {
+    try {
+      if (!enter) throw new Error('Fullscreen API unavailable');
+      await enter.call(root);
+    } catch {
+      readingMode = true;
+      $('#fullscreen-status').hidden = false;
+      $('#fullscreen-status').textContent = '이 브라우저에서는 주소창이 유지되는 읽기 모드로 전환됩니다.';
+    }
+  }
+  syncFullscreen();
+  if (!readingMode) $('#fullscreen-status').hidden = true;
+}
+document.querySelectorAll('.fullscreen-toggle').forEach(button => button.onclick = toggleFullscreen);
+document.addEventListener('fullscreenchange', syncFullscreen);
+document.addEventListener('webkitfullscreenchange', syncFullscreen);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && readingMode) { readingMode = false; syncFullscreen(); $('#fullscreen-status').hidden = true; }
+});
 fetch('library.json').then(r => { if (!r.ok) throw Error(); return r.json(); }).then(data => {
   books = data;
   $('#total').textContent = `${books.length}개 구간 · ${books.reduce((n,b)=>n+b.pages.length,0)}페이지`;

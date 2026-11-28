@@ -1,3 +1,4 @@
 *.pdf
 preview.png
 __pycache__/
+tmp/
